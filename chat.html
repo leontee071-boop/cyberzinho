@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Cyberzinho 🌟</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  * {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: #f0f7ff;
+    margin: 0;
+    padding: 15px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  h1 {
+    font-size: 2.2em;
+    color: #3a7bd5;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  #chat-container {
+    width: 92%;
+    max-width: 520px;
+    height: 78vh;
+    background: #ffffffdd;
+    border: 2px solid #3a7bd5;
+    border-radius: 22px;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+  }
+
+  #chat-mensagens {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .mensagem-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* espaço entre mensagem e botão */
+  }
+
+  .mensagem {
+    padding: 12px 16px;
+    border-radius: 16px;
+    max-width: 80%;
+    font-size: 1.05em;
+    animation: fadeIn .3s ease;
+  }
+
+  .mensagem-usuario {
+    background: #3a7bd5;
+    color: #fff;
+    align-self: flex-end;
+  }
+
+  .mensagem-bot {
+    background: #e2e9ff;
+    color: #333;
+    align-self: flex-start;
+  }
+
+  .btn-copiar {
+    background: #3a7bd5;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 26px;
+    height: 26px;
+    font-size: 0.85em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-copiar:hover { opacity: 0.9; }
+
+  /* ÁUDIO ENVIADO */
+  .mensagem-audio {
+    background: #d6e4ff;
+    color: #1d3f72;
+    padding: 12px 16px;
+    border-radius: 16px;
+    max-width: 75%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: fadeIn .3s ease;
+  }
+
+  .onda-mini {
+    width: 4px;
+    height: 8px;
+    background: #1d3f72;
+    border-radius: 4px;
+    animation: ondasMini .8s infinite ease-in-out;
+  }
+
+  .onda-mini:nth-child(2){ animation-delay: .15s; }
+  .onda-mini:nth-child(3){ animation-delay: .3s; }
+
+  @keyframes ondasMini {
+    0% { height: 6px; }
+    50% { height: 18px; }
+    100% { height: 6px; }
+  }
+
+  #input-area {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    min-height: 75px;
+    position: relative;
+  }
+
+  #chat-input {
+    flex: 1;
+    padding: 12px 15px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    font-size: 1em;
+  }
+
+  #btn-enviar, #btn-audio, #btn-finalizar-audio {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    font-size: 1.6em;
+    cursor: pointer;
+  }
+
+  #btn-enviar { background: #3a7bd5; color: white; display: none; }
+  #btn-audio { background: #3a7bd5; color: white; }
+  #btn-finalizar-audio { background: #3a7bd5; color: white; display: none; }
+
+  #gravando-box {
+    position: absolute;
+    left: 15px;
+    bottom: 82px;
+    padding: 8px 12px;
+    background: #ffe5e5;
+    color: #ff2d2d;
+    border: 2px solid #ff7070;
+    border-radius: 15px;
+    font-size: 1em;
+    font-weight: 600;
+    display: none;
+    animation: pulse 1s infinite;
+  }
+
+  @keyframes pulse {
+    0% { opacity: .4; }
+    50% { opacity: 1; }
+    100% { opacity: .4; }
+  }
+
+  #ondas-audio {
+    position: absolute;
+    right: 100px;
+    bottom: 85px;
+    display: none;
+    gap: 5px;
+  }
+
+  .barra {
+    width: 5px;
+    height: 10px;
+    background: #ff2d2d;
+    border-radius: 5px;
+    animation: onda 1s infinite ease-in-out;
+  }
+
+  .barra:nth-child(2){ animation-delay: .1s; }
+  .barra:nth-child(3){ animation-delay: .2s; }
+  .barra:nth-child(4){ animation-delay: .3s; }
+  .barra:nth-child(5){ animation-delay: .4s; }
+
+  @keyframes onda {
+    0% { height: 10px; }
+    50% { height: 25px; }
+    100% { height: 10px; }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<h1>Cyberzinho 🌟</h1>
+
+<div id="chat-container">
+
+  <div id="chat-mensagens"></div>
+
+  <div id="input-area">
+    <input id="chat-input" type="text" placeholder="Digite sua mensagem...">
+
+    <div id="gravando-box">🔴 Gravando...</div>
+
+    <div id="ondas-audio">
+      <div class="barra"></div>
+      <div class="barra"></div>
+      <div class="barra"></div>
+      <div class="barra"></div>
+      <div class="barra"></div>
+    </div>
+
+    <button id="btn-enviar">➤</button>
+    <button id="btn-audio">🎤</button>
+    <button id="btn-finalizar-audio">➤</button>
+  </div>
+
+</div>
+
+<script>
+document.addEventListener("contextmenu", e => e.preventDefault());
+
+const chat = document.getElementById("chat-mensagens");
+const input = document.getElementById("chat-input");
+
+const btnEnviar = document.getElementById("btn-enviar");
+const btnAudio = document.getElementById("btn-audio");
+const btnFinalizar = document.getElementById("btn-finalizar-audio");
+
+const boxGravando = document.getElementById("gravando-box");
+const ondas = document.getElementById("ondas-audio");
+
+/* enviar texto */
+btnEnviar.onclick = enviarTexto;
+
+function enviarTexto() {
+  const texto = input.value.trim();
+  if (!texto) return;
+
+  addMensagem(texto, "mensagem-usuario");
+  input.value = "";
+  btnEnviar.style.display = "none";
+  btnAudio.style.display = "block";
+
+  fetch("/chat", {
+    method: "POST",
+    headers: {"Content-Type": "application/x-www-form-urlencoded"},
+    body: "mensagem=" + encodeURIComponent(texto)
+  })
+  .then(r => r.json())
+  .then(data => addMensagemBot(data.resposta));
+}
+
+/* mensagens */
+function addMensagem(txt, tipo) {
+  const div = document.createElement("div");
+  div.className = "mensagem " + tipo;
+  div.textContent = txt;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addMensagemBot(txt) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "mensagem-wrapper";
+
+  const div = document.createElement("div");
+  div.className = "mensagem mensagem-bot";
+  div.textContent = txt;
+
+  const btn = document.createElement("button");
+  btn.className = "btn-copiar";
+  btn.title = "Copiar texto";
+  btn.textContent = "📋";
+  btn.onclick = () => {
+    navigator.clipboard.writeText(txt);
+    btn.textContent = "✔️";
+    setTimeout(() => btn.textContent = "📋", 1200);
+  };
+
+  wrapper.appendChild(div);
+  wrapper.appendChild(btn);
+  chat.appendChild(wrapper);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addMensagemAudio() {
+  const div = document.createElement("div");
+  div.className = "mensagem-audio";
+  div.innerHTML = `
+    🔊 Áudio enviado
+    <div style="display: flex; gap: 3px;">
+      <div class="onda-mini"></div>
+      <div class="onda-mini"></div>
+      <div class="onda-mini"></div>
+    </div>
+  `;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+/* alternar botões */
+input.addEventListener("input", () => {
+  if (input.value.trim() !== "") {
+    btnAudio.style.display = "none";
+    btnEnviar.style.display = "block";
+  } else {
+    btnEnviar.style.display = "none";
+    btnAudio.style.display = "block";
+  }
+});
+
+/* reconhecimento de voz */
+const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+rec.lang = "pt-BR";
+
+btnAudio.onmousedown = iniciarGravacao;
+btnAudio.ontouchstart = iniciarGravacao;
+
+btnFinalizar.onclick = finalizarGravacao;
+
+function iniciarGravacao() {
+  btnAudio.style.display = "none";
+  btnFinalizar.style.display = "block";
+  boxGravando.style.display = "block";
+  ondas.style.display = "flex";
+  rec.start();
+}
+
+function finalizarGravacao() {
+  rec.stop();
+  btnFinalizar.style.display = "none";
+  btnAudio.style.display = "block";
+  boxGravando.style.display = "none";
+  ondas.style.display = "none";
+}
+
+rec.onresult = event => {
+  const texto = event.results[0][0].transcript;
+
+  addMensagemAudio();
+
+  fetch("/chat", {
+    method: "POST",
+    headers: {"Content-Type": "application/x-www-form-urlencoded"},
+    body: "mensagem=" + encodeURIComponent(texto)
+  })
+  .then(r => r.json())
+  .then(data => addMensagemBot(data.resposta));
+};
+
+rec.onerror = () => {
+  finalizarGravacao();
+  addMensagem("❗ Não consegui ouvir. Tenta novamente?", "mensagem-bot");
+};
+</script>
+
+</body>
+</html>
